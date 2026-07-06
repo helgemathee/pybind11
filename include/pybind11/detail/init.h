@@ -273,7 +273,8 @@ struct alias_constructor {
 template <typename CFunc,
           typename AFunc = void_type (*)(),
           typename = function_signature_t<CFunc>,
-          typename = function_signature_t<AFunc>>
+          typename = function_signature_t<AFunc>,
+          typename = void>
 struct factory;
 
 // Specialization for py::init(Func)
@@ -317,7 +318,11 @@ template <typename CFunc,
           typename... CArgs,
           typename AReturn,
           typename... AArgs>
-struct factory<CFunc, AFunc, CReturn(CArgs...), AReturn(AArgs...)> {
+struct factory<CFunc,
+               AFunc,
+               CReturn(CArgs...),
+               AReturn(AArgs...),
+               enable_if_t<!std::is_same<AFunc, void_type (*)()>::value>> {
     static_assert(sizeof...(CArgs) == sizeof...(AArgs),
                   "pybind11::init(class_factory, alias_factory): class and alias factories "
                   "must have identical argument signatures");
